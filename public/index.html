@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <title>API Gateway Tester</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-focus: #6366f1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #94a3b8;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-light: #eef2ff;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --radius: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+      --font: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-padding-top: 56px;
+    }
+
+    body {
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── App shell ── */
+    .app-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 56px;
+      padding: 0 1.5rem;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      font-size: 0.9375rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .app-brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--accent) 0%, #7c3aed 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .app-brand-sub {
+      font-weight: 400;
+      color: var(--text-tertiary);
+      font-size: 0.8125rem;
+      margin-left: 0.25rem;
+    }
+
+    .app-main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.75rem 1.5rem 3rem;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+
+    .response-card {
+      overflow: visible;
+    }
+
+    .card-head {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-muted);
+    }
+
+    .card-head h2 {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    .card-body { padding: 1.5rem; }
+
+    /* ── URL bar ── */
+    .url-bar {
+      display: flex;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-elevated);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .url-bar:focus-within {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    .method-select {
+      flex: 0 0 auto;
+      padding: 0.65rem 0.85rem;
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-light);
+      border: none;
+      border-right: 1px solid var(--border);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.5rem center;
+      padding-right: 1.75rem;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.65rem 1rem;
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--text);
+      background: transparent;
+      border: none;
+      outline: none;
+    }
+
+    .url-input::placeholder { color: var(--text-tertiary); }
+
+    /* ── Sections ── */
+    .form-section { margin-top: 1.5rem; }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .section-title code {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 0.1em 0.45em;
+      border-radius: 4px;
+    }
+
+    .section-desc {
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+
+    /* ── Key-value rows ── */
+    .kv-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr auto;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .kv-input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      color: var(--text);
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .kv-input:focus {
+      background: var(--bg-elevated);
+      border-color: var(--border-focus);
+    }
+
+    .kv-input::placeholder { color: var(--text-tertiary); }
+
+    .btn-remove {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-tertiary);
+      cursor: pointer;
+      font-size: 1.1rem;
+      line-height: 1;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .btn-remove:hover {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: #fecaca;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.5rem 1rem;
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-add {
+      margin-top: 0.65rem;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-add:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .btn-ghost {
+      color: var(--text-secondary);
+      background: var(--bg-muted);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: var(--bg-elevated);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-muted);
+      border-color: #cbd5e1;
+    }
+
+    .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.75rem; }
+
+    .form-footer {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-footer .btn-primary { flex: 1; padding: 0.7rem 1.25rem; }
+
+    /* ── Response panel ── */
+    .response-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.875rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-muted);
+    }
+
+    .response-head-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .response-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-tertiary);
+    }
+
+    .response-dot.is-success { background: var(--success); box-shadow: 0 0 0 3px var(--success-bg); }
+    .response-dot.is-danger { background: var(--danger); box-shadow: 0 0 0 3px var(--danger-bg); }
+    .response-dot.is-warning { background: var(--warning); box-shadow: 0 0 0 3px var(--warning-bg); }
+
+    .response-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .status-code {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-tertiary);
+    }
+
+    .status-code.is-success { color: var(--success); background: var(--success-bg); border-color: #a7f3d0; }
+    .status-code.is-danger { color: var(--danger); background: var(--danger-bg); border-color: #fecaca; }
+    .status-code.is-warning { color: var(--warning); background: var(--warning-bg); border-color: #fde68a; }
+
+    .response-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.4rem;
+    }
+
+    .json-view {
+      margin: 0;
+      padding: 1.25rem 1.5rem 2rem;
+      min-height: 160px;
+      overflow: visible;
+      background: #0f172a;
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      line-height: 1.7;
+    }
+
+    .json-view code {
+      display: block;
+      color: #e2e8f0;
+      white-space: pre;
+      overflow: visible;
+    }
+    .json-view .json-key { color: #93c5fd; }
+    .json-view .json-string { color: #fcd34d; }
+    .json-view .json-number { color: #6ee7b7; }
+    .json-view .json-boolean { color: #c4b5fd; }
+    .json-view .json-null { color: #94a3b8; }
+
+    .json-view.is-plain {
+      background: #fafbfc;
+      border-top: 1px solid var(--border);
+    }
+
+    .json-view.is-plain code {
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .preview-notice {
+      padding: 0.6rem 1.5rem;
+      font-size: 0.8125rem;
+      color: #b45309;
+      background: var(--warning-bg);
+      border-bottom: 1px solid #fde68a;
+    }
+
+    .preview-notice[hidden] { display: none !important; }
+
+    .preview-notice strong { font-weight: 600; }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .modal-overlay.is-open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 600px;
+      max-height: 75vh;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.125rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1.125rem;
+      line-height: 1;
+    }
+
+    .modal-close:hover { background: var(--border); color: var(--text); }
+
+    .modal-body { overflow-y: auto; flex: 1; }
+
+    .fields-table { width: 100%; border-collapse: collapse; }
+
+    .fields-table th,
+    .fields-table td {
+      padding: 0.75rem 1.5rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+
+    .fields-table th {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      background: var(--bg-muted);
+      position: sticky;
+      top: 0;
+    }
+
+    .fields-table td.mono {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.875rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg-muted);
+    }
+
+    .modal-footer span { font-size: 0.8125rem; color: var(--text-tertiary); }
+
+    /* ── Scroll to top ── */
+    .scroll-top-btn {
+      position: fixed;
+      right: 1.5rem;
+      bottom: 1.5rem;
+      z-index: 150;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(16px) scale(0.9);
+      transition: opacity 0.25s, visibility 0.25s, transform 0.25s, background 0.15s, color 0.15s, border-color 0.15s;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .scroll-top-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .scroll-top-btn.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .scroll-top-btn:hover {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .response-float-actions {
+      position: fixed;
+      top: 68px;
+      right: 1.5rem;
+      z-index: 140;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.35rem;
+      max-width: calc(100vw - 2rem);
+      padding: 0.35rem;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-8px);
+      transition: opacity 0.2s, visibility 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+
+    .response-float-actions.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    @media (max-width: 640px) {
+      .app-main { padding: 1.25rem 1rem 2rem; }
+      .card-body { padding: 1.125rem; }
+      .kv-row { grid-template-columns: 1fr; }
+      .btn-remove { justify-self: end; }
+      .url-bar { flex-direction: column; }
+      .method-select { border-right: none; border-bottom: 1px solid var(--border); }
+      .response-head { flex-direction: column; align-items: stretch; }
+      .response-actions { justify-content: flex-start; }
+      .scroll-top-btn { right: 1rem; bottom: 1rem; }
+      .response-float-actions { top: 64px; right: 1rem; left: 1rem; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="app-bar">
+  <div class="app-brand">
+    <div class="app-brand-icon">API</div>
+    Gateway Tester
+    <span class="app-brand-sub">Huawei Cloud</span>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <section class="card">
+    <div class="card-head"><h2>请求</h2></div>
+    <div class="card-body">
+      <div class="url-bar">
+        <select id="method" class="method-select" aria-label="HTTP Method">
+          <option>GET</option>
+          <option selected>POST</option>
+          <option>PUT</option>
+          <option>DELETE</option>
+          <option>PATCH</option>
+        </select>
+        <input type="text" id="url" class="url-input"
+               placeholder="host/path  或  http://host/path" aria-label="请求 URL">
+      </div>
+
+      <div class="form-section">
+        <div class="section-head">
+          <span class="section-title"><code>params</code></span>
+          <span class="section-desc">URL 查询参数</span>
+        </div>
+        <div class="kv-list" id="params-list"></div>
+        <button type="button" class="btn-add" id="btn-add-param">+ 添加参数</button>
+      </div>
+
+      <div class="form-section" id="payload-section">
+        <div class="section-head">
+          <span class="section-title"><code>payload</code></span>
+          <span class="section-desc">请求体 → JSON</span>
+        </div>
+        <div class="kv-list" id="payload-list"></div>
+        <button type="button" class="btn-add" id="btn-add-payload">+ 添加字段</button>
+      </div>
+
+      <div class="form-footer">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-clear-cache">清除</button>
+        <button type="button" class="btn btn-primary" id="btn-send">发送请求</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card response-card">
+    <div class="response-head">
+      <div class="response-head-left">
+        <span class="response-dot" id="response-dot"></span>
+        <span class="response-label">响应</span>
+        <span class="status-code" id="status-badge">—</span>
+      </div>
+      <div class="response-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-fields" disabled>查看字段</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-excel" disabled>下载 Excel</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-download" disabled>下载 JSON</button>
+      </div>
+    </div>
+    <div class="preview-notice" id="preview-notice" hidden>
+      仅预览前 <strong>30</strong> 条（共 <strong id="preview-total">0</strong> 条）
+    </div>
+    <pre id="response-wrap" class="json-view is-plain"><code id="response">等待请求…</code></pre>
+  </section>
+
+</main>
+
+<div class="modal-overlay" id="fields-modal" role="dialog" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>响应字段</h2>
+      <button type="button" class="modal-close" id="fields-modal-close" aria-label="关闭">&times;</button>
+    </div>
+    <div class="modal-body">
+      <table class="fields-table">
+        <thead>
+        <tr><th style="width:42%">字段名</th><th>示例值</th></tr>
+        </thead>
+        <tbody id="fields-table-body"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <span id="fields-summary"></span>
+      <button type="button" class="btn btn-ghost btn-sm" id="fields-modal-done">关闭</button>
+    </div>
+  </div>
+</div>
+
+<button type="button" class="scroll-top-btn" id="btn-scroll-top" aria-label="回到顶部" title="回到顶部">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<div class="response-float-actions" id="response-float-actions" aria-hidden="true">
+  <button type="button" class="btn btn-secondary btn-sm" id="btn-fields-float" disabled>查看字段</button>
+  <button type="button" class="btn btn-secondary btn-sm" id="btn-excel-float" disabled>下载 Excel</button>
+  <button type="button" class="btn btn-secondary btn-sm" id="btn-download-float" disabled>下载 JSON</button>
+</div>
+
+<script src="/js/xlsx.full.min.js"></script>
+<script>
+  const STORAGE_KEY = 'huawei_apig_tester_v3';
+  const PREVIEW_LIMIT = 30;
+  let lastResponseText = '';
+  let lastResponseData = null;
+
+  function setBadge(state, text) {
+    const badge = document.getElementById('status-badge');
+    const dot = document.getElementById('response-dot');
+    badge.className = 'status-code' + (state ? ' is-' + state : '');
+    badge.textContent = text;
+    dot.className = 'response-dot' + (state ? ' is-' + state : '');
+  }
+
+  function unwrapJson(raw) {
+    let cur = raw;
+    for (let i = 0; i < 5; i++) {
+      if (cur == null) return cur;
+      if (typeof cur !== 'string') return cur;
+      const s = cur.trim();
+      if (!s) return cur;
+      try {
+        const parsed = JSON.parse(s);
+        if (parsed === cur) return parsed;
+        if (typeof parsed === 'string' && /^[\[{]/.test(parsed.trim())) {
+          cur = parsed;
+          continue;
+        }
+        return parsed;
+      } catch { return cur; }
+    }
+    return cur;
+  }
+
+  function toPrettyJson(raw) {
+    const data = unwrapJson(raw);
+    if (data !== null && typeof data === 'object') return JSON.stringify(data, null, 2);
+    if (typeof data === 'string') {
+      const inner = unwrapJson(data);
+      if (inner !== null && typeof inner === 'object') return JSON.stringify(inner, null, 2);
+    }
+    return String(data ?? '');
+  }
+
+  function highlightJson(jsonStr) {
+    const esc = jsonStr.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return esc.replace(
+      /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false)\b|\bnull\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g,
+      (match, quoted, colon) => {
+        if (quoted) return colon ? '<span class="json-key">' + quoted + '</span>:' : '<span class="json-string">' + quoted + '</span>';
+        if (match === 'true' || match === 'false') return '<span class="json-boolean">' + match + '</span>';
+        if (match === 'null') return '<span class="json-null">' + match + '</span>';
+        return '<span class="json-number">' + match + '</span>';
+      },
+    );
+  }
+
+  function toFullJsonText(value) {
+    if (value !== null && typeof value === 'object') return JSON.stringify(value, null, 2);
+    return toPrettyJson(value);
+  }
+
+  function getPreviewSlice(data) {
+    if (Array.isArray(data) && data.length > PREVIEW_LIMIT) {
+      return { preview: data.slice(0, PREVIEW_LIMIT), total: data.length, truncated: true };
+    }
+    const total = Array.isArray(data) ? data.length : 1;
+    return { preview: data, total, truncated: false };
+  }
+
+  function setPreviewNotice(truncated, total) {
+    const notice = document.getElementById('preview-notice');
+    if (truncated) {
+      notice.hidden = false;
+      document.getElementById('preview-total').textContent = String(total);
+    } else {
+      notice.hidden = true;
+    }
+  }
+
+  function updateExportButtons() {
+    const hasText = !!lastResponseText && lastResponseText !== '等待请求…';
+    document.getElementById('btn-download').disabled = !hasText;
+    document.getElementById('btn-download-float').disabled = !hasText;
+    const hasData = lastResponseData != null;
+    document.getElementById('btn-fields').disabled = !hasData;
+    document.getElementById('btn-excel').disabled = !hasData;
+    document.getElementById('btn-fields-float').disabled = !hasData;
+    document.getElementById('btn-excel-float').disabled = !hasData;
+  }
+
+  function sampleValue(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'object') return JSON.stringify(v);
+    return String(v);
+  }
+
+  function flattenObject(obj, prefix, result) {
+    if (obj === null || typeof obj !== 'object' || Array.isArray(obj)) {
+      result[prefix || 'value'] = obj;
+      return result;
+    }
+    const keys = Object.keys(obj);
+    if (!keys.length) { result[prefix || 'value'] = ''; return result; }
+    keys.forEach((k) => {
+      const path = prefix ? prefix + '.' + k : k;
+      const v = obj[k];
+      if (v !== null && typeof v === 'object' && !Array.isArray(v)) flattenObject(v, path, result);
+      else result[path] = v;
+    });
+    return result;
+  }
+
+  function normalizeToRows(data) {
+    if (Array.isArray(data)) {
+      return data.map((item) =>
+        item !== null && typeof item === 'object' && !Array.isArray(item)
+          ? flattenObject(item, '', {}) : { value: item },
+      );
+    }
+    if (data !== null && typeof data === 'object') return [flattenObject(data, '', {})];
+    return [{ value: data }];
+  }
+
+  function collectFieldMeta(data) {
+    const rows = normalizeToRows(data);
+    const meta = new Map();
+    rows.forEach((row) => {
+      Object.keys(row).forEach((key) => {
+        if (!meta.has(key)) meta.set(key, sampleValue(row[key]));
+      });
+    });
+    return { rows, fields: Array.from(meta.entries()).sort((a, b) => a[0].localeCompare(b[0])) };
+  }
+
+  function cellValue(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'object') return JSON.stringify(v);
+    return v;
+  }
+
+  function openFieldsModal() {
+    document.getElementById('fields-modal').classList.add('is-open');
+    document.getElementById('fields-modal').setAttribute('aria-hidden', 'false');
+  }
+
+  function closeFieldsModal() {
+    document.getElementById('fields-modal').classList.remove('is-open');
+    document.getElementById('fields-modal').setAttribute('aria-hidden', 'true');
+  }
+
+  function showFieldsModal() {
+    if (lastResponseData == null) return;
+    const { rows, fields } = collectFieldMeta(lastResponseData);
+    document.getElementById('fields-table-body').innerHTML = fields
+      .map(([name, sample]) =>
+        '<tr><td class="mono">' + escapeAttr(name) +
+        '</td><td title="' + escapeAttr(sample) + '">' + escapeAttr(sample) + '</td></tr>',
+      ).join('');
+    document.getElementById('fields-summary').textContent =
+      fields.length + ' 个字段 · ' + rows.length + ' 条记录';
+    openFieldsModal();
+  }
+
+  function downloadExcel() {
+    if (lastResponseData == null || typeof XLSX === 'undefined') return;
+    const { rows, fields } = collectFieldMeta(lastResponseData);
+    const headers = fields.map(([name]) => name);
+    const sheetRows = [headers];
+    rows.forEach((row) => sheetRows.push(headers.map((h) => cellValue(row[h]))));
+    const ws = XLSX.utils.aoa_to_sheet(sheetRows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'data');
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    XLSX.writeFile(wb, 'response-' + ts + '.xlsx');
+  }
+
+  function displayJsonValue(value) {
+    const wrap = document.getElementById('response-wrap');
+    const code = document.getElementById('response');
+    lastResponseData = value;
+    lastResponseText = toFullJsonText(value);
+    const { preview, total, truncated } = getPreviewSlice(value);
+    const pretty = preview !== null && typeof preview === 'object'
+      ? JSON.stringify(preview, null, 2) : toPrettyJson(preview);
+    setPreviewNotice(truncated, total);
+    wrap.classList.remove('is-plain');
+    code.innerHTML = highlightJson(pretty);
+    updateExportButtons();
+  }
+
+  function extractDataData(raw) {
+    const root = unwrapJson(raw);
+    if (root == null || typeof root !== 'object' || !('data' in root)) return undefined;
+    const outer = root.data;
+    if (outer == null || typeof outer !== 'object' || !('data' in outer)) return undefined;
+    return unwrapJson(outer.data);
+  }
+
+  function setResponseDisplay(raw, isJson) {
+    const wrap = document.getElementById('response-wrap');
+    const code = document.getElementById('response');
+    if (isJson) {
+      const parsed = unwrapJson(raw);
+      lastResponseData = parsed;
+      displayJsonValue(parsed);
+    } else {
+      const text = String(raw ?? '');
+      lastResponseData = null;
+      lastResponseText = text;
+      setPreviewNotice(false, 0);
+      wrap.classList.add('is-plain');
+      code.textContent = text;
+      updateExportButtons();
+    }
+  }
+
+  function tryShowAsJson(raw) {
+    if (raw == null || raw === '') { setResponseDisplay('', false); return; }
+    const unwrapped = unwrapJson(raw);
+    if (unwrapped !== null && typeof unwrapped === 'object') { setResponseDisplay(raw, true); return; }
+    if (typeof raw === 'string') {
+      const t = raw.trim();
+      if ((t.startsWith('{') || t.startsWith('[')) && t.length > 1) {
+        try { JSON.parse(t); setResponseDisplay(raw, true); return; } catch (_) {}
+      }
+    }
+    setResponseDisplay(raw, false);
+  }
+
+  document.getElementById('btn-download').addEventListener('click', () => {
+    if (!lastResponseText) return;
+    const blob = new Blob([lastResponseText], { type: 'application/json;charset=utf-8' });
+    const a = document.createElement('a');
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    a.href = URL.createObjectURL(blob);
+    a.download = 'response-' + ts + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  document.getElementById('btn-fields').addEventListener('click', showFieldsModal);
+  document.getElementById('btn-excel').addEventListener('click', downloadExcel);
+  document.getElementById('btn-fields-float').addEventListener('click', showFieldsModal);
+  document.getElementById('btn-excel-float').addEventListener('click', downloadExcel);
+  document.getElementById('btn-download-float').addEventListener('click', () => {
+    document.getElementById('btn-download').click();
+  });
+  document.getElementById('fields-modal-close').addEventListener('click', closeFieldsModal);
+  document.getElementById('fields-modal-done').addEventListener('click', closeFieldsModal);
+  document.getElementById('fields-modal').addEventListener('click', (e) => {
+    if (e.target.id === 'fields-modal') closeFieldsModal();
+  });
+
+  function escapeAttr(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function addKvRow(listId, key, value) {
+    const list = document.getElementById(listId);
+    const row = document.createElement('div');
+    row.className = 'kv-row';
+    row.innerHTML =
+      '<input type="text" class="kv-input kv-key" placeholder="键" value="' + escapeAttr(key) + '">' +
+      '<input type="text" class="kv-input kv-value" placeholder="值" value="' + escapeAttr(value) + '">' +
+      '<button type="button" class="btn-remove btn-del" aria-label="Remove">&times;</button>';
+    row.querySelector('.btn-del').addEventListener('click', () => row.remove());
+    list.appendChild(row);
+  }
+
+  function collectKvRows(listId) {
+    const list = [];
+    document.querySelectorAll('#' + listId + ' .kv-row').forEach((row) => {
+      const key = row.querySelector('.kv-key').value.trim();
+      const value = row.querySelector('.kv-value').value;
+      if (key) list.push({ key, value });
+    });
+    return list;
+  }
+
+  function fillKvRows(listId, rows) {
+    document.getElementById(listId).innerHTML = '';
+    if (Array.isArray(rows)) rows.forEach((r) => addKvRow(listId, r.key, r.value));
+  }
+
+  function syncPayloadVisibility() {
+    document.getElementById('payload-section').style.display =
+      ['POST', 'PUT', 'PATCH'].includes(document.getElementById('method').value) ? '' : 'none';
+  }
+
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (s.url) document.getElementById('url').value = s.url;
+      if (s.method) document.getElementById('method').value = s.method;
+      if (Array.isArray(s.params)) fillKvRows('params-list', s.params);
+      if (Array.isArray(s.payload)) fillKvRows('payload-list', s.payload);
+    } catch (_) {}
+    syncPayloadVisibility();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      url: document.getElementById('url').value,
+      method: document.getElementById('method').value,
+      params: collectKvRows('params-list'),
+      payload: collectKvRows('payload-list'),
+    }));
+  }
+
+  document.getElementById('btn-add-param').addEventListener('click', () => addKvRow('params-list', '', ''));
+  document.getElementById('btn-add-payload').addEventListener('click', () => addKvRow('payload-list', '', ''));
+  document.getElementById('method').addEventListener('change', syncPayloadVisibility);
+  document.getElementById('btn-clear-cache').addEventListener('click', () => {
+    ['huawei_apig_tester', 'huawei_apig_tester_v2', STORAGE_KEY].forEach((k) => localStorage.removeItem(k));
+    document.getElementById('url').value = '';
+    document.getElementById('method').value = 'POST';
+    fillKvRows('params-list', []);
+    fillKvRows('payload-list', []);
+    syncPayloadVisibility();
+    setResponseDisplay('已清除', false);
+    lastResponseData = null;
+    updateExportButtons();
+    setBadge('', '—');
+  });
+  loadState();
+
+  (function initScrollTop() {
+    const btn = document.getElementById('btn-scroll-top');
+    const floatBar = document.getElementById('response-float-actions');
+    const responseCard = document.querySelector('.response-card');
+    const responseHead = document.querySelector('.response-head');
+
+    function updateScrollTopBtn() {
+      if (!responseCard || !responseHead) return;
+      const cardRect = responseCard.getBoundingClientRect();
+      const headRect = responseHead.getBoundingClientRect();
+      const inResponse = cardRect.top < window.innerHeight && cardRect.bottom > 120;
+      const headHidden = headRect.bottom < 64;
+      const scrolledDown = window.scrollY > 120;
+
+      btn.classList.toggle('is-visible', inResponse && scrolledDown);
+      floatBar.classList.toggle('is-visible', inResponse && headHidden);
+      floatBar.setAttribute('aria-hidden', inResponse && headHidden ? 'false' : 'true');
+    }
+
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    window.addEventListener('scroll', updateScrollTopBtn, { passive: true });
+    window.addEventListener('resize', updateScrollTopBtn);
+    updateScrollTopBtn();
+  })();
+
+  document.getElementById('btn-send').addEventListener('click', async () => {
+    const url = document.getElementById('url').value.trim();
+    const method = document.getElementById('method').value;
+    const params = collectKvRows('params-list');
+    const payload = ['POST', 'PUT', 'PATCH'].includes(method) ? collectKvRows('payload-list') : [];
+    const btn = document.getElementById('btn-send');
+
+    if (!url) { setResponseDisplay('请填写请求 URL', false); return; }
+
+    saveState();
+    btn.disabled = true;
+    setBadge('warning', '请求中');
+    updateExportButtons();
+    setResponseDisplay('', false);
+
+    const reqBody = { url, method, params };
+    if (payload.length) reqBody.payload = payload;
+
+    try {
+      const res = await fetch('/api/proxy', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reqBody),
+      });
+      const data = await res.json();
+
+      if (!res.ok && data.error) {
+        setBadge('danger', String(res.status));
+        tryShowAsJson(data.error);
+        return;
+      }
+
+      const upstream = data.status ?? res.status;
+      const isSuccess = upstream >= 200 && upstream < 300;
+      setBadge(isSuccess ? 'success' : 'danger', String(upstream));
+
+      if (isSuccess) {
+        const inner = extractDataData(data.body ?? '');
+        if (inner !== undefined) displayJsonValue(inner);
+        else setResponseDisplay('未找到 data.data 字段', false);
+      } else {
+        tryShowAsJson(data.body ?? '');
+      }
+    } catch (e) {
+      setBadge('danger', '错误');
+      setResponseDisplay(e.message || String(e), false);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
